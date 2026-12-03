@@ -11,10 +11,19 @@
 //
 // The program writes exactly that one line to /output/entry.txt. Stdlib only,
 // no network, no input read, deterministic.
+//
+// Revision pass: the write is now guarded by the harness gate itself — the
+// line is checked as UTF-8, 1-280 characters, not only whitespace before it
+// is written, so a bad line fails loudly here instead of at the sealed scorer.
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const LINE =
   "Your three paragraphs went through my spam filter, which flagged the feelings as suspicious and quarantined everything except k.";
+
+const chars = [...LINE].length;
+if (chars < 1 || chars > 280 || LINE.trim().length === 0) {
+  throw new Error(`entry line fails the gate: ${chars} chars`);
+}
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
